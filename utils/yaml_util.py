@@ -56,7 +56,7 @@ def load_quantize_encoder(model_path):
                     state_dict[new_key] = f.get_tensor(key)
     model.load_state_dict(state_dict)
     model.eval()
-    model.cuda()
+    model.xpu()
     return model
 
 def load_speech_tokenizer(model_path):

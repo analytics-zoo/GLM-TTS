@@ -17,14 +17,14 @@ import os
 
 def load_wav(wav, target_sr):
     speech, sample_rate = torchaudio.load(wav)
-    speech = speech.to("cuda")
+    speech = speech.to("xpu")
     speech = speech.mean(dim=0, keepdim=True)
     if sample_rate != target_sr:
         resampler = torchaudio.transforms.Resample(
                     orig_freq=sample_rate,
                     new_freq=target_sr
-                ).to('cuda')
-        speech = resampler(speech).to("cuda")
+                ).to('xpu')
+        speech = resampler(speech).to("xpu")
     return speech
 
 def get_jsonl(jsonl_file_path=None):

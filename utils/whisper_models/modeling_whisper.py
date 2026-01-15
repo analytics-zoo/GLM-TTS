@@ -1302,7 +1302,7 @@ class WhisperVQEncoder(WhisperPreTrainedModel):
                         self.num_active_codes = n.nonzero().shape[0]
                         if self.config.quantize_ema_decay:
                             hidden_flat = hidden_states.detach().float().reshape(-1, hidden_states.shape[-1])
-                            with torch.autocast(device_type='cuda', dtype=torch.float32):
+                            with torch.autocast(device_type='xpu', dtype=torch.float32):
                                 dw = torch.matmul(encodings.t(), hidden_flat)
                             torch.distributed.all_reduce(dw, op=torch.distributed.ReduceOp.SUM)
                             self.ema_count = self.ema_count * self.config.quantize_ema_decay + (
@@ -1729,7 +1729,7 @@ class WhisperVQDecoder(WhisperPreTrainedModel):
         if (
                 self.config._attn_implementation == "sdpa"
                 and attention_mask is not None
-                and attention_mask.device.type == "cuda"
+                and attention_mask.device.type == "xpu"
                 and not output_attentions
         ):
             # Attend to all tokens in fully masked rows in the causal_mask, for example the relevant first rows when

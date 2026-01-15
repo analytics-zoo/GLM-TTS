@@ -22,7 +22,7 @@ from cosyvoice.hifigan_cosy2.generator import HiFTGenerator
 class HiFTInference:
     def __init__(self, 
                  ckpt_path: Union[str, pathlib.Path], 
-                 device: Union[str, torch.device] = 'cuda',
+                 device: Union[str, torch.device] = 'xpu',
                  load_only_nsf: bool = False):
         """
         Wrapper class for HiFTGenerator inference.
@@ -78,8 +78,8 @@ class HiFTInference:
             raise FileNotFoundError(f"Checkpoint not found at {ckpt_path}")
         
         # Clear CUDA cache to free up memory before loading
-        if torch.cuda.is_available():
-            torch.cuda.empty_cache()
+        if torch.xpu.is_available():
+            torch.xpu.empty_cache()
 
         state_dict = torch.load(ckpt_path, map_location=self.device)
 
@@ -126,7 +126,7 @@ class HiFTInference:
             center=False
         )
 
-def load_hift(device: str = "cuda", load_only_nsf: bool = False) -> HiFTInference:
+def load_hift(device: str = "xpu", load_only_nsf: bool = False) -> HiFTInference:
     """Factory function to load HiFT model."""
     # Update this path to your actual relative path for the open source release
     ckpt_path = 'ckpt/hift/hift.pt'

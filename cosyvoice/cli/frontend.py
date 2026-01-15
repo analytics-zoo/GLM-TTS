@@ -70,7 +70,7 @@ class SpeechTokenizer:
                 else:
                     audio, sample_rate = torchaudio.load(utt)
 
-                audio = audio.cuda()
+                audio = audio.xpu()
 
                 # Resample to 16k if needed
                 if sample_rate != 16000:
@@ -78,7 +78,7 @@ class SpeechTokenizer:
                         _resample_buffer[sample_rate] = torchaudio.transforms.Resample(
                             orig_freq=sample_rate,
                             new_freq=16000
-                        ).to('cuda')
+                        ).to('xpu')
                     audio = _resample_buffer[sample_rate](audio)
 
                 audio = audio[0]  # Take first channel
@@ -99,9 +99,9 @@ class SpeechTokenizer:
 
             for start in range(0, len(audios), batch_size):
                 features = feature_extractor(audios[start: start + batch_size], sampling_rate=16000,
-                                             return_attention_mask=True, return_tensors="pt", device='cuda',
+                                             return_attention_mask=True, return_tensors="pt", device='xpu',
                                              padding="longest", pad_to_multiple_of=stride)
-                features = features.to(device="cuda")
+                features = features.to(device="xpu")
                 outputs = model(**features)
                 speech_tokens = outputs.quantized_token_ids
 
@@ -589,7 +589,7 @@ class TTSFrontEnd:
                  device=None):
 
         if device is None:
-            self.device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
+            self.device = torch.device('xpu' if torch.xpu.is_available() else 'cpu')
         else:
             self.device = device
 
@@ -603,8 +603,8 @@ class TTSFrontEnd:
         
         # Determine providers based on availability
         providers = ['CPUExecutionProvider']
-        if torch.cuda.is_available():
-             providers.insert(0, ('CUDAExecutionProvider', {
+        if torch.xpu.is_available():
+             providers.insert(0, ('XPUExecutionProvider', {
                  'device_id': 0,
                  'arena_extend_strategy': 'kSameAsRequested',
                  'cudnn_conv_algo_search': 'DEFAULT',

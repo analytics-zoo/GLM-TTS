@@ -18,7 +18,7 @@ from utils.vocos_util import load_vocos_jit
 from utils.hift_util import load_hift
 
 class Token2Wav:
-    def __init__(self, flow, sample_rate: int = 24000, device: str = "cuda"):
+    def __init__(self, flow, sample_rate: int = 24000, device: str = "xpu"):
         self.device = device
         self.flow = flow
         self.input_frame_rate = flow.input_frame_rate
